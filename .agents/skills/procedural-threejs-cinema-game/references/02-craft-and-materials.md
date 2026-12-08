@@ -20,6 +20,7 @@
 - **3D SDF + Surface Nets (`SD.mesh` / `sdfToMesh`) — Non-Figurative Organic Stone Only**:
   - Combine `sdSphere`, `sdBox`, `sdCylinder`, `sdTorus`, `sdCapsule`, and smooth `smin(a, b, k)` to carve boulders, tiered basins, and eroded stone.
   - Skip empty space via coarse `4×4×4` block tests, place 1 vertex per active voxel at edge-crossing mean, emit oriented quads, run **3 Newton-Raphson surface projections** along central-difference gradients, and compute smooth vertex normals (`res = 32–44`).
+  - **Single-Field Reuse**: Keep the same 3D SDF grid that generated the Surface Nets mesh to answer downstream spatial queries (root/prop anchoring, debris landing, collision clamping, and ray/torch reach).
 - **Mode B Figurative Routing Rule (`.glb` / Draco)**:
   - Realistic human figures, classical statues, busts, or intricate hero creatures MUST use **Mode B (`GLTFLoader` + optional `DRACOLoader`)**—never coarse `48³–64³` pure-JS voxel SDFs, which read as clay mannequins.
   - Normalize scale to `targetHeight`, center XZ, align `min.y` flush on its plinth (`0.000m` grounding error), compute vertex normals if missing, patch materials through the shared atmosphere/fog system, and register `Box3` colliders. Bundle `.glb` assets via `tools/build.mjs` (`Bun.build` `.glb` data-URI or clean static asset serving over `Bun.serve` when multi-MB).
@@ -56,3 +57,8 @@
   - Pack `vec4 aOrbit` `(center.xyz, radius)` and `vec4 aPar` `(angularVel, phase, flapFreq, wingScale)` per instance; compute banking, circular/figure-8 flight, and wing articulation directly inside `#include <begin_vertex>` for zero per-frame CPU cost.
 - **Texel-Snapped Toroidal Wake FBOs & `uWorldMap` SDF** *(vessel/fluid scenes)*:
   - Snap scrolling wake simulation centers to texel increments (`round(pos / texel) * texel`) across ping-pong FBOs so trails stay crisp without sub-pixel shimmer; pair with a baked `uWorldMap` RGBA lookup (shore SDF distance, bathymetry depth, static shadow) for coastal foam and wave shoaling.
+- **Vertex-Hinged Plumage & Directional Morph Targets** *(articulated creatures)*:
+  - Hinge dense contour feathers/scales at their roots in the vertex shader (`Ruffle` lifts off the skin in a wave rather than inflating body radius) with narrow-lobe platelet iridescence in fragment shading.
+  - When driving joints via morph targets, split symmetric swings into opposing signed targets (`fwd`/`back`, `up`/`down`) and shear wing twist so linear interpolation avoids 50%-stroke chord shrinkage.
+- **WebGPU Compute & Baked Atlases *(Opt-In WebGPU)***:
+  - Pre-bake procedural botanical/caustic variants (`1024²`) once at startup (`bake.wgsl`) and run `createComputePipelineAsync` for real-time 3D fluid, cloth, or voxel-erosion simulations.

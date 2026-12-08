@@ -4,7 +4,7 @@ description: >-
   Builds high-craft procedural Three.js or WebGL 2 worlds that run as a cinema short with 48kHz stereo procedural audio, a playable 3D game, or both simultaneously across arbitrary themes, genres, and visual aesthetics.
 ---
 
-# Procedural 3D Cinema & Game Craft (v4.3)
+# Procedural 3D Cinema & Game Craft (v4.4)
 
 Build deterministic, zero-bloat 3D worlds where light, material craft, silhouette, motion, and acoustic space
 reinforce one another—delivered as **Cinema-Only**, **Playable Game-Only**, or **Dual Cinema + Game**.
@@ -67,6 +67,7 @@ Read the matching reference modules before implementing each layer:
 - [04-acoustic-space.md](./references/04-acoustic-space.md) — Dual `AudioContext`/`OfflineAudioContext` 48kHz synth, decorrelated L/R `genIR` reverb, state/picture coupling, RMS + `tanh` WAV export.
 - [05-qa-and-capture.md](./references/05-qa-and-capture.md) — `?show=` isolation, OS-portable sequential WebGL2, live scene-graph invariants, multi-ray `Box3` LOS, auto-projected `1:1` crops, input/audio checks, 5-axis Critic rubric, MP4 capture.
 - [06-archetype-lenses.md](./references/06-archetype-lenses.md) — Composable domain lenses (Exploration & Fauna, Mechanism & Puzzle, Vessel & Fluid, Tactical/Stealth, Cinema Direction).
+- [07-workshop-and-craft-patterns.md](./references/07-workshop-and-craft-patterns.md) — Rubens' Workshop Master/Agent split, `RESEARCH.md` metric grounding (`?` unknowns), before/after `hstack` visual proof, `Frame-0` wireframe loader + `settle()` gate, zero-readback GPU baking, `?fps`/`?perf`/`?lite`, and `demo.md` choreography.
 
 ---
 
@@ -106,8 +107,8 @@ Read the matching reference modules before implementing each layer:
 - **Enclosure & Continuous Coupling**: Match decorrelated L/R `genIR` convolution reverb to the Contract's Acoustic Enclosure; modulate filter cutoff, harmonic density, and surface-aware foley via `setScene`, `setProgress`, and `setIntensity` with zero-click envelopes and RMS + `tanh` peak safety.
 
 ### Law V — Anti-Failure Invariants & Non-Gameable QA
-- **Inspect Parts First**: Verify isolated hero assets, joints, and shaders via `?show=<module>` before full scene assembly.
-- **Runtime Resilience**: Collect `window.__errors` and maintain smooth interaction with a frame-time P99 auto-quality stepper (`LOW`/`MEDIUM`/`HIGH`).
+- **Inspect Parts First**: Verify isolated hero assets, joints, and shaders via `?show=<module>` before full scene assembly, and capture visual before-frames prior to modifications for side-by-side (`hstack`) proof.
+- **Zero-Stutter Loading & Resilience**: Pair a `Frame-0` perspective wireframe loader with `settle()` warm-up gating (`24` frames `< 40 ms`), zero-readback GPU canvas texture uploads, `window.__errors` collection, `?fps`/`?perf`/`?lite` diagnostics, and a frame-time P99 auto-quality stepper (`LOW`/`MEDIUM`/`HIGH`).
 - **Non-Gameable Built-In Watchdogs (`tools/`) — 100% Pure Bun Runtime**:
   - Run `bun <skillDir>/tools/inspect-static.mjs <projectDir> --style <aesthetic>` *while authoring* (`~0.14s`, zero deps) to catch bad signage UVs, blob canopies, low-seg curves, `Math.random()`, unsafe HalfFloat mipmaps, and missing shader cache keys immediately.
   - Build single-file `dist/index.html` with `bun <skillDir>/tools/build.mjs <projectDir>` (`--fast` caches minified Three.js once -> **`~43 ms`** incremental rebuilds vs Vite `~7.4s`; omit `--fast` for final tree-shaken release).
@@ -145,8 +146,8 @@ Keep code modular and honest—never pad triangles to hit an arbitrary floor, an
 
 ### 5-Stage Execution Loop
 
-1. **Stage 1 — Contract & Coordinate Lock**:
-   - Write the 7-point Pre-Flight Contract and lock shared metric layout constants (`Y-up`) so props, colliders, focal mechanisms, and cameras align.
+1. **Stage 1 — Research (`RESEARCH.md`), Contract & Coordinate Lock**:
+   - For real sites, paintings, or organisms, log sourced dimensions/facts in `RESEARCH.md` (`?` for unknowns), then write the 7-point Pre-Flight Contract and lock shared metric layout constants (`Y-up`) so props, colliders, focal mechanisms, and cameras align.
 2. **Stage 2 — Lean Engine Core & `?show=` Hero Craft**:
    - Implement only the engine modules activated by the Contract; verify hero silhouettes, joinery, patina, and shaders standalone via `?show=<module>`.
 3. **Stage 3 — World Assembly, Dynamics & Audio**:

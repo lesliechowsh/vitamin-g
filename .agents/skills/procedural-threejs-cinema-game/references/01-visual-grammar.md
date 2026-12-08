@@ -24,6 +24,8 @@ Activate only the surface rules your Contract needs:
 - **Thin Optical Glass (`cm-crystal`)**:
   - `metalness: 0, roughness: 0.03, transparent: true, depthWrite: false`.
   - Fresnel glass response: `cFr = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0)`, `outgoingLight = directSpec * 0.6 + indirectSpec * (0.5 + 2.5 * cFr)`, `diffuseColor.a = 0.035 + 0.6 * cFr`.
+- **Hybrid Multi-Method Optical Layering**: Never force dissimilar optical substances into one pass—pair solid beveled inner elements with depth-aware refractive/Beer-Lambert translucent volumes and post-pass droplets/condensation sampling the rendered buffer, or shift camera-facing enclosure walls dynamically to clear acrylic while back walls read as anisotropic brushed metal.
+- **Binary Ink UI Chrome**: Keep page/UI chrome strictly monochrome—either light ground (`#e6e6e8` / paper, `#1c1c1c` ink) or dark ground (`#0b0b0d`, `#f4f4f2` ink)—reserving all decorative color exclusively for the 3D world.
 
 ---
 
@@ -50,7 +52,7 @@ Render the linear HDR scene (`renderer.toneMapping = THREE.NoToneMapping`) into 
    - Mip 0 prefilter weights 4 samples by `1.0 / (1.0 + maxRGB)` (Karis average) to suppress single-pixel HDR fireflies; upsample with 9-tap tent filters.
 3. **Swappable Aesthetic Finish + Hue-Preserving Grade**:
    - **Photoreal Filmic (`photoreal-filmic`)**: Blend Stephen Hill ACES / AgX / Uchimura across luminance and channel (`mix(byLum, byCh, 0.55)`) so gold, brass, and alpenglow roll off warmly toward pale ivory instead of shifting pink; add subtle aspect-corrected vignette (`~0.20–0.25`), optional micro-CA (`<= 0.0005`), **4-neighbor high-passed PCG blue-noise grain** (`c - 0.25*(l+r+u+d) <= 0.008`), **TPDF 8-bit dither**, optional letterbox (`uLetterbox`), and `uFade`.
-   - **Painterly (`painterly-kuwahara`)**: Run an anisotropic **Kuwahara** filter (structure tensor + directional sector variance weighting with a `variance floor` and mip LOD bias) over the linear HDR composite before final color grade.
+   - **Painterly (`painterly-kuwahara`)**: Run an anisotropic **Kuwahara** filter (structure tensor + directional sector variance weighting with a `variance floor` and mip LOD bias) over the linear HDR composite before final color grade; or scatter oriented calligraphic brushstrokes onto an invisible 3D metric blockout paired with a depth-tolerant smudge pass for true tactile paint relief.
    - **Stylized (`stylized-cel` / `architectural-minimal`)**: Quantize diffuse bands or preserve clean tonal planes + depth/normal edge ink lines, keeping bloom restrained.
 4. **Offline Halton Sub-Frame Accumulation (`cinema` mode)**:
    - Accumulate `N` jittered sub-frames using Halton `(2,3)` oblique-frustum AA (`m[8] += (2*jx)/w - (m[0]*lx)/focusDist`, `focusDist > 0.1`), Halton `(5,7)` circular thin-lens DoF aperture offset, and shutter-window `uTime` jitter for natural motion blur. Always restore `camera.position` and `camera.projectionMatrix` inside `finally`.

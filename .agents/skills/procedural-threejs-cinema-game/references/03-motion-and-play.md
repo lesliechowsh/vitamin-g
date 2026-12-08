@@ -2,7 +2,7 @@
 
 ## 1. Seeded Determinism & `StateDecoupler`
 
-- **Zero `Math.random()`**: Use a seeded Mulberry32 `RNG` with `.fork(label)` so terrain, foliage, signage, and audio stay deterministic across runs and isolated `?show=` views.
+- **Seeded Determinism & Biological Micro-Motion**: Use seeded Mulberry32 `RNG` with `.fork(label)` so terrain, foliage, signage, and audio stay deterministic across runs and `?show=` views. For living creatures, drive eye/head gaze via min-jerk saccades (`40–95 ms`, slight arrival ringing, crisp stillness with micro-tremor) rather than flat sine waves.
 - **Pre-Integrated Phase Tables**: For gusting wind, waves, or oscillating mechanisms, pre-integrate instantaneous rate tables `windPhase(t)` so `f(t)` can jump to any timestamp cleanly without frame-to-frame drift.
 - **`StateDecoupler`**:
   - **Cinema Mode (`f(t)`)**: Pure stateless evaluation at `t ∈ [0, duration]`. Use monotone Fritsch–Carlson cubic splines or smoothstep camera beats so seeking backward/forward (`seek(t)`) is 100% deterministic and supports Halton sub-frame accumulation. **Never** use CSS `transition` on seeked title/matte overlays—drive `opacity` directly from `evalFilm(t)`.
@@ -25,7 +25,7 @@ Choose the grammar declared in the Pre-Flight Contract:
 - **`vehicle-ride`** *(boats, cablecars, trams, rail rides)*:
   - Physical/wave-coupled vehicle motion (`Tidewright`), `1/2/3` vantage switching, look-around, and contextual controls (`E` horn/brake/lantern).
 
-Expose clean programmatic test hooks (e.g. a controller `getState()` + `debugAction(cmd)` supporting movement, look, interact/activate, mode/mood toggle, and reset) so automated QA can drive real inputs without hardcoding genre-specific assumptions.
+Expose clean programmatic test hooks (e.g. a controller `getState()` + `debugAction(cmd)` supporting movement, look, interact/activate, mode/mood toggle, and reset) so automated QA can drive real inputs without hardcoding genre-specific assumptions. Ensure **touch-first parity**: every keyboard/modifier action (`Shift`/`Cmd` drag) gets an on-screen tool/tap-to-pin equivalent, and mobile uses intuitive single-finger tool/paint + two-finger orbit/zoom.
 
 ---
 
@@ -44,9 +44,9 @@ Never eyeball coordinates across separate modules; derive them from shared metri
 
 - **Asymmetric Unidirectional Scrim (`.m-veil`)**: Place title/HUD legibility scrims as a soft directional gradient opaque behind text (`0..72%` edge) fading to `0%` over the hero focal zone—never muddy full-screen dark boxes.
 - **Context-Hiding HUD**: Keep contextual prompts, inspect cards, or status glyphs hidden (`opacity: 0`) until triggered or active; never render genre-mismatched combat HP/alert meters in peaceful or puzzle worlds.
-- **Accessibility & Browser Hygiene**:
+- **Accessibility & Interaction-Safe Viewport Lock**:
   - Honor `@media (prefers-reduced-motion: reduce)` (dampen camera shake/head-bob/pulse animations).
-  - Always include `<link rel="icon" href="data:," />` in `index.html` to eliminate `/favicon.ico` 404 console errors.
-- **Resilience & Auto-Quality**:
-  - Record uncaught errors / WebGL shader compile failures cleanly in `window.__errors`.
-  - Track rolling P99 frame time and expose a `LOW | MEDIUM | HIGH` detail/post-FX stepper (scaling shadow map size, AO taps, DPR, or foliage density) so interactive play stays smooth (`>= 30 FPS` even on modest GPUs).
+  - Lock canvas/page ergonomics: `user-select: none`, `-webkit-touch-callout: none`, `-webkit-tap-highlight-color: transparent` on `html, body`, `pointer-events: none` title plates (clickable links only), `<link rel="icon" href="data:," />`, `?clean` (chrome-free capture), and `?settings` (dev tuning only).
+- **Zero-Stutter Loading, Zero-Readback & Perf Diagnostics**:
+  - Render a `Frame-0` perspective wireframe loader -> async shader compile -> `settle()` gate (`24` frames `< 40 ms` before curtain lift); upload procedural GPU canvases directly without synchronous CPU `getImageData` readbacks.
+  - Track rolling P99 frame time with an auto-quality stepper (`LOW | MEDIUM | HIGH`), plus `?fps`, dev-only `?perf` pass ablation, and touch/mobile `?lite` pixel-size LOD (see [07-workshop-and-craft-patterns.md](./07-workshop-and-craft-patterns.md)).
