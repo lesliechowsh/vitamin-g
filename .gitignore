@@ -1,0 +1,27 @@
+# Dependencies & runtime caches
+node_modules/
+.cache/
+.bun/
+*.jsc
+
+# Build outputs, inspection crops & scratch files
+dist/
+render/
+review/
+scratch/
+.tmp/
+
+# Rendered deliverables (kept on disk, never committed to Git)
+outputs/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+
+# OS, editor & local env noise
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

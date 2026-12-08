@@ -1,0 +1,24 @@
+{
+  "name": "procedural-3d-studio",
+  "version": "4.3.0",
+  "private": true,
+  "type": "module",
+  "trustedDependencies": [
+    "ffmpeg-static"
+  ],
+  "scripts": {
+    "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "lint": "bun .agents/skills/procedural-threejs-cinema-game/tools/inspect-static.mjs showcase/alpenglow-cableway --style photoreal-filmic",
+    "build": "bun .agents/skills/procedural-threejs-cinema-game/tools/build.mjs showcase/alpenglow-cableway",
+    "build:fast": "bun .agents/skills/procedural-threejs-cinema-game/tools/build.mjs showcase/alpenglow-cableway --fast",
+    "inspect": "bun .agents/skills/procedural-threejs-cinema-game/tools/inspect-runtime.mjs showcase/alpenglow-cableway --fps-sec 4 --seek 18.5 --style photoreal-filmic",
+    "render": "bun .agents/skills/procedural-threejs-cinema-game/tools/render-film.mjs showcase/alpenglow-cableway --out showcase/alpenglow-cableway/render/film.mp4 --fps 30",
+    "sync:skill": "rsync -a --delete .agents/skills/procedural-threejs-cinema-game/ ~/.gemini/config/skills/procedural-threejs-cinema-game/ && diff -rq .agents/skills/procedural-threejs-cinema-game ~/.gemini/config/skills/procedural-threejs-cinema-game"
+  },
+  "dependencies": {
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}

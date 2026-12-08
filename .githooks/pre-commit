@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+has_showcase_or_skill=0
+has_skill=0
+
+while IFS= read -r -d '' f; do
+  if [[ "$f" =~ ^(outputs|node_modules)/|/(dist|render|review|node_modules)/|\.(mp4|mov|webm|wav|jsc)$ ]]; then
+    echo "[pre-commit] ERROR: Forbidden artifact or cache path staged: $f" >&2
+    echo "Hint: Keep generated media, builds, and dependencies out of Git (.gitignore)." >&2
+    exit 1
+  fi
+  if [[ -f "$f" ]]; then
+    size=$(wc -c < "$f" | tr -d ' ')
+    if [[ "$size" -gt 2097152 ]]; then
+      echo "[pre-commit] ERROR: Staged file exceeds 2 MB limit ($size bytes): $f" >&2
+      echo "Hint: Store large binary media under outputs/ or track via Git LFS." >&2
+      exit 1
+    fi
+  fi
+  if [[ "$f" =~ ^showcase/alpenglow-cableway/|^\.agents/skills/procedural-threejs-cinema-game/ ]]; then
+    has_showcase_or_skill=1
+  fi
+  if [[ "$f" =~ ^\.agents/skills/procedural-threejs-cinema-game/ ]]; then
+    has_skill=1
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACM)
+
+if [[ "$has_showcase_or_skill" -eq 1 ]]; then
+  echo "[pre-commit] Running static craft watchdog (inspect-static.mjs)..."
+  bun .agents/skills/procedural-threejs-cinema-game/tools/inspect-static.mjs showcase/alpenglow-cableway --style photoreal-filmic >/dev/null
+fi
+
+if [[ "$has_skill" -eq 1 && -d "$HOME/.gemini/config/skills/procedural-threejs-cinema-game" ]]; then
+  if ! diff -rq .agents/skills/procedural-threejs-cinema-game "$HOME/.gemini/config/skills/procedural-threejs-cinema-game" >/dev/null; then
+    echo "[pre-commit] ERROR: Workspace Skill and global ~/.gemini/config/skills copy are out of sync." >&2
+    echo "Run: bun run sync:skill" >&2
+    exit 1
+  fi
+fi
