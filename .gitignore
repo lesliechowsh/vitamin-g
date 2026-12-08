@@ -1,5 +1,5 @@
-# Dependencies & runtime caches
-node_modules/
+# Dependencies & runtime caches (no trailing slash on node_modules so symlinks match too)
+node_modules
 .cache/
 .bun/
 *.jsc
