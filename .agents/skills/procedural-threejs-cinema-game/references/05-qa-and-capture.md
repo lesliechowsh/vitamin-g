@@ -7,13 +7,13 @@ Instead of writing fragile ad-hoc checks only at the end, run the Skill's own re
    ```bash
    bun ~/.gemini/config/skills/procedural-threejs-cinema-game/tools/inspect-static.mjs <projectDir> --style <aesthetic>
    ```
-   Flags `CanvasTexture` signage mapped onto meter-scale `roundedBox` UVs, missing `textBaseline = 'middle'`, bare `Math.random()`, `< 32`-seg photoreal curves, blob-canopy primitives, JS SDF humanoids, missing `customProgramCacheKey`, unsafe `HalfFloatType` mipmaps, leaf-atlas mip dark-halo risks, and non-portable `--use-angle=metal` flags. Fix every `ERROR` immediately.
+   Flags `CanvasTexture` signage mapped onto meter-scale `roundedBox` UVs, missing `textBaseline = 'middle'`, bare `Math.random()`, `< 32`-seg photoreal curves, blob-canopy primitives, JS SDF humanoids, missing `customProgramCacheKey`, unsafe `HalfFloatType` mipmaps, leaf-atlas mip dark-halo risks, sRGB `DataTexture` missing explicit `flipY` (`DATATEXTURE_SRGB_FLIPY`), and non-portable `--use-angle=metal` flags. Fix every `ERROR` immediately.
 2. **After `bun <skill>/tools/build.mjs` (Single Headless Chromium via Native Bun WebSocket CDP)**:
    Expose one lightweight hook in your entry script: `window.__INSPECT__ = { scene, camera, renderer, targets }`, then run:
    ```bash
    bun ~/.gemini/config/skills/procedural-threejs-cinema-game/tools/inspect-runtime.mjs <projectDir> --style <aesthetic>
    ```
-   Directly traverses the live `THREE.Scene` to verify `0` runtime/shader errors, `0` NaN/degenerate triangles, full `[0.85..1.0]` UV span on every `CanvasTexture` plaque, per-asset triangle/material craft breakdown, sustained `>= 30 FPS` real-time frame rate, and auto-projected `512×512` `1:1` signage crops (`crop-auto-*.png`).
+   Directly traverses the live WebGL2/WebGPU `THREE.Scene` (including TSL node materials) to verify `0` runtime/shader errors, `0` NaN/degenerate triangles, full `[0.85..1.0]` UV span on every `CanvasTexture` plaque, per-asset triangle/material craft breakdown, sustained `>= 30 FPS` real-time frame rate, 5-ray target LOS (`losAudit`, failing severe occlusion on in-view targets), `1920×1080` luma/contrast audit (`frameStats`, failing blank/collapsed renders), and auto-projected `512×512` `1:1` signage crops (`crop-auto-*.png`).
 
 ## 1. Isolated Component Inspection (`?show=<module>`)
 
@@ -24,9 +24,9 @@ Before assembling the full world, support an isolated query parameter (`?show=he
 ## 2. Pure-Bun Bundle, OS-Portable CDP WebSocket & Sequential GPU Rule
 
 Build single-file output (`bun ~/.gemini/config/skills/procedural-threejs-cinema-game/tools/build.mjs <projectDir>`) and serve locally via `Bun.serve` (no HMR, no Vite, no Node). Drive headless Chromium natively with `tools/cdp.mjs` (`Bun.spawn` + built-in `WebSocket` + OS-appropriate ANGLE flags), running **at most one headless WebGL process at a time**:
-- `darwin`: `['--use-gl=angle', '--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist']`
+- `darwin`: `['--use-gl=angle', '--use-angle=metal', '--enable-webgl', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist']`
 - `linux`: `['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']` *(use `--use-angle=gl` / `vulkan` only when hardware EGL/GPU is verified)*
-- `win32`: `['--use-gl=angle', '--use-angle=d3d11', '--enable-webgl', '--ignore-gpu-blocklist']`
+- `win32`: `['--use-gl=angle', '--use-angle=d3d11', '--enable-webgl', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist']`
 
 Always close browser and local server inside `finally`.
 

@@ -12,8 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { launchCdpPage } from './cdp.mjs';
+import { launchCdpPage, resolveFfmpegExecutable } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const projectDir = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : '.');
@@ -30,8 +29,13 @@ const useHw = args.includes('--hw') && process.platform === 'darwin';
 const capMode = getArg('--capture', 'pbo'); // 'pbo' (batched PBO + cached overlay compositor) | 'cdp' (legacy JPEG)
 
 const W = 1920, H = 1080;
-const require = createRequire(path.join(projectDir, 'package.json'));
-const ffmpegPath = require('ffmpeg-static');
+let ffmpegPath;
+try {
+  ffmpegPath = resolveFfmpegExecutable(projectDir);
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
 
 const DIST_DIR = path.join(projectDir, 'dist');
 if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {

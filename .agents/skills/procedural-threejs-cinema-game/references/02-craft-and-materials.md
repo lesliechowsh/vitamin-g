@@ -45,6 +45,7 @@
   - Generate integer-period FBM heightfields (`fbm2(u*freq, v*freq, oct, freq)`) so tiles wrap seamlessly.
   - Derive `normalMap` via `3×3` Sobel with restraint (`bump = 1.1–2.0`, never `> 3.0` aliasing) and pair with matching `roughnessMap`. Never stamp identical `sin(u * 16 * PI)` corrugation across unrelated metal props.
   - Under `stylized-cel` or `painterly-kuwahara`, prefer clean tonal gradients, vertex patina, and broad value breakup over noisy high-frequency bump maps.
+  - Note that `THREE.DataTexture` defaults to `flipY = false` (unlike `CanvasTexture` where `flipY = true`); set `tex.flipY` explicitly whenever pairing `DataTexture` with `SRGBColorSpace` for 2D atlases, gradients, or horizon textures.
 - **Canvas2D Diegetic Typography & Stencils**:
   - Paint crisp station boards, brass/enamel plaques, gauge dials, or cargo stencils (`512×256` or `1024×256`) with `textAlign = 'center'`, `textBaseline = 'middle'` vertically centered inside margins, `ClampToEdgeWrapping`, weathered edge chips, and matching `roughnessMap`/`emissiveMap`.
   - Mount `[0, 1]` Canvas2D signage onto a dedicated `[0, 1]`-UV `PlaneGeometry` matching the canvas aspect ratio flush (`+2–3mm`) in front of a beveled `roundedBox` backing frame—never onto meter-scale `roundedBox` UVs (which crop/offset signage).

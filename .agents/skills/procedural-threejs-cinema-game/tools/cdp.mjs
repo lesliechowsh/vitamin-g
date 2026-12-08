@@ -4,6 +4,7 @@
  * Replaces playwright-core with native Bun.spawn + WebSocket + OS-portable ANGLE WebGL flags.
  */
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -16,12 +17,25 @@ export function findChromeExecutable() {
       ? ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe']
       : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
   for (const c of candidates) if (fs.existsSync(c)) return c;
-  return 'google-chrome';
+  const fromPath = Bun.which('google-chrome') || Bun.which('chromium') || Bun.which('chromium-browser');
+  if (fromPath) return fromPath;
+  throw new Error('Missing Chrome/Chromium binary. Install Google Chrome or Chromium, or set CHROME_BIN=/path/to/chrome.');
+}
+
+export function resolveFfmpegExecutable(projectDir) {
+  try {
+    const req = createRequire(path.join(projectDir, 'package.json'));
+    const staticBin = req('ffmpeg-static');
+    if (staticBin && fs.existsSync(staticBin)) return staticBin;
+  } catch {}
+  const sysFfmpeg = Bun.which('ffmpeg');
+  if (sysFfmpeg) return sysFfmpeg;
+  throw new Error(`Missing ffmpeg binary. Install ffmpeg-static in ${projectDir} (bun add -d ffmpeg-static and add "trustedDependencies": ["ffmpeg-static"] to package.json, then run bun install), or install system ffmpeg on PATH.`);
 }
 
 export function getWebGLFlags() {
-  if (process.platform === 'darwin') return ['--use-gl=angle', '--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist'];
-  if (process.platform === 'win32') return ['--use-gl=angle', '--use-angle=d3d11', '--enable-webgl', '--ignore-gpu-blocklist'];
+  if (process.platform === 'darwin') return ['--use-gl=angle', '--use-angle=metal', '--enable-webgl', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist'];
+  if (process.platform === 'win32') return ['--use-gl=angle', '--use-angle=d3d11', '--enable-webgl', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist'];
   return ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'];
 }
 

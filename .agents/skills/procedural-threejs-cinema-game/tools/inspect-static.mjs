@@ -141,6 +141,10 @@ for (const f of srcFiles) {
       addDiag('WARN', 'LEAF_MIPMAP_DARK_FRINGE', f, 1, 'Alpha-cutout foliage atlas without `generateMipmaps = false` (or RGB edge dilation) can produce dark fringes against bright skies.');
     }
   }
+  const dtMatch = /new\s+THREE\.DataTexture\s*\(/.exec(raw);
+  if (dtMatch && /(?:SRGBColorSpace|srgb\s*[:=]\s*true)/i.test(raw) && !/flipY\s*=/.test(raw)) {
+    addDiag('WARN', 'DATATEXTURE_SRGB_FLIPY', f, lineOf(raw, dtMatch.index), 'sRGB `DataTexture` defaults to `flipY = false` (opposite `CanvasTexture`); set `flipY` explicitly or verify UV V orientation.');
+  }
 }
 
 // 3. Scripts portability checks
