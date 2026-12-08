@@ -11,6 +11,9 @@ review/
 scratch/
 .tmp/
 
+# Generated stills; curated copies live in showcase/gallery/assets
+shots/
+
 # Rendered deliverables (kept on disk, never committed to Git)
 outputs/
 *.mp4
@@ -25,3 +28,5 @@ Thumbs.db
 *.log
 .env
 .env.*
+.claude/
+.aona-meta.json

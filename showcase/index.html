@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0c0f" />
+  <meta name="description" content="MOV 程序化影游工作室作品索引：极光守望与 The Alpenglow Cableway。零外部素材，所有画面与声音由代码实时生成。" />
+  <title>MOV — 程序化影游作品索引</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c0f'/%3E%3Cpath d='M14 44V20l9 14 9-14v24' fill='none' stroke='%23e7a26d' stroke-width='3'/%3E%3Ccircle cx='46' cy='26' r='7' fill='none' stroke='%2383d8d0' stroke-width='3'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --bg-elev: #0f1319;
+      --fg: #f2eadf;
+      --muted: #b4aa9c;
+      --faint: #837b70;
+      --line: rgba(242, 234, 223, 0.15);
+      --line-strong: rgba(242, 234, 223, 0.28);
+      --amber: #e7a26d;
+      --cyan: #83d8d0;
+      --pad: clamp(20px, 4.4vw, 68px);
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      --sans: "Avenir Next", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      --mono: "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(1100px 600px at 88% -8%, rgba(231, 162, 109, 0.07), transparent 62%),
+        radial-gradient(900px 620px at -12% 18%, rgba(131, 216, 208, 0.055), transparent 62%);
+    }
+    ::selection { background: var(--amber); color: var(--bg); }
+    img { max-width: 100%; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 4px;
+    }
+
+    .skip {
+      position: absolute;
+      left: 16px;
+      top: -80px;
+      z-index: 100;
+      padding: 10px 14px;
+      background: var(--fg);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+    }
+    .skip:focus { top: 16px; }
+
+    .top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 26px var(--pad) 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-decoration: none;
+    }
+    .brand b {
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.06em;
+    }
+    .brand b span { color: var(--amber); }
+    .brand small {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.2em;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+    .top-meta {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.9;
+      letter-spacing: 0.16em;
+      color: var(--faint);
+      text-align: right;
+      text-transform: uppercase;
+    }
+    .nav {
+      display: flex;
+      gap: 26px;
+      padding-top: 4px;
+    }
+    .nav a {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      padding-bottom: 3px;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+    .nav a:hover { color: var(--fg); border-color: var(--line-strong); }
+
+    main { position: relative; z-index: 1; }
+
+    .intro {
+      padding: clamp(62px, 10vw, 146px) var(--pad) clamp(54px, 7vw, 92px);
+    }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.24em;
+      line-height: 1.7;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: "";
+      width: 42px;
+      height: 1px;
+      flex: 0 0 auto;
+      background: var(--amber);
+    }
+    h1 {
+      margin: 22px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(46px, 8.4vw, 122px);
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--amber);
+    }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+      gap: clamp(38px, 7vw, 110px);
+      align-items: end;
+      margin-top: clamp(40px, 5.5vw, 70px);
+    }
+    .lead {
+      max-width: 43em;
+      margin: 0;
+      font-size: clamp(14.5px, 1.15vw, 17.5px);
+      line-height: 1.95;
+      color: var(--muted);
+    }
+    .lead strong { color: var(--fg); font-weight: 500; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin: 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .stat b {
+      display: block;
+      font-family: var(--serif);
+      font-size: clamp(30px, 3.3vw, 48px);
+      font-weight: 400;
+      line-height: 0.95;
+    }
+    .stat span {
+      display: block;
+      margin-top: 9px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      line-height: 1.5;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px var(--pad);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+    .section-head span:last-child { color: var(--muted); }
+
+    .works { padding: 0 var(--pad); }
+    .work {
+      display: grid;
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+      gap: clamp(34px, 5.4vw, 86px);
+      align-items: center;
+      padding: clamp(54px, 7.5vw, 104px) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .work--alpenglow { --accent: var(--amber); }
+    .work--aurora { --accent: var(--cyan); }
+    .work--reverse .work-media { order: 2; }
+    .work--reverse .work-copy { order: 1; }
+
+    .work-media { min-width: 0; }
+    .frame {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #141920;
+      text-decoration: none;
+    }
+    .frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.75s ease;
+    }
+    .frame:hover img { transform: scale(1.014); filter: brightness(1.055); }
+    .badge {
+      position: absolute;
+      top: 13px;
+      left: 13px;
+      padding: 7px 10px;
+      background: rgba(7, 9, 12, 0.78);
+      border: 1px solid rgba(242, 234, 223, 0.24);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.17em;
+      line-height: 1;
+      color: var(--fg);
+      text-transform: uppercase;
+    }
+    figure { margin: 0; }
+    .hero figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 18px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      line-height: 1.6;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+    .hero figcaption span:last-child { color: var(--muted); }
+    .thumbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .thumbs .frame { border-color: var(--line); }
+    .thumbs figcaption {
+      margin-top: 7px;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      line-height: 1.6;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    .work-copy { max-width: 580px; }
+    .work-index {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      line-height: 1;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .work-index b {
+      font-family: var(--serif);
+      font-size: clamp(42px, 4.2vw, 64px);
+      font-weight: 400;
+      line-height: 0.78;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    .work-index span { color: var(--faint); }
+    .work h2 {
+      margin: 24px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(37px, 4.7vw, 70px);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+    }
+    .work h2 em { font-style: italic; color: var(--accent); }
+    .cn {
+      margin: 13px 0 0;
+      font-size: 13.5px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+    .desc {
+      margin: 23px 0 0;
+      font-size: 14.5px;
+      line-height: 1.95;
+      color: var(--muted);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 27px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    .meta div {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 11px 0 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .meta dt {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.16em;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+    .meta dd {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+      color: var(--fg);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 21px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .tags li {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+      margin-top: 30px;
+    }
+    .links a {
+      padding-bottom: 3px;
+      border-bottom: 1px solid transparent;
+      font-size: 12px;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+    .links a:hover { color: var(--fg); border-color: var(--line-strong); }
+    .links .primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 16px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      line-height: 1;
+      text-transform: uppercase;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .links .primary:hover { background: transparent; color: var(--accent); }
+    .links .primary span { transition: transform 0.25s ease; }
+    .links .primary:hover span { transform: translate(2px, -2px); }
+
+    .method {
+      padding: clamp(62px, 8vw, 116px) var(--pad);
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--line);
+    }
+    .method-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(30px, 6vw, 96px);
+      align-items: end;
+    }
+    .method-head .kicker { color: var(--cyan); }
+    .method-head .kicker::before { background: var(--cyan); }
+    .method-head h2 {
+      margin: 20px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(34px, 4vw, 58px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    .method-head p {
+      max-width: 38em;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.95;
+      color: var(--muted);
+    }
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: clamp(42px, 5vw, 62px);
+      border-top: 1px solid var(--line);
+    }
+    .method-item {
+      padding: 25px 28px 0 0;
+      border-right: 1px solid var(--line);
+    }
+    .method-item:last-child { border-right: 0; padding-right: 0; }
+    .method-item .num {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+    }
+    .method-item:nth-child(2) .num { color: var(--amber); }
+    .method-item h3 {
+      margin: 19px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(23px, 2.2vw, 30px);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    .method-item p {
+      max-width: 31em;
+      margin: 13px 0 0;
+      font-size: 12.5px;
+      line-height: 1.95;
+      color: var(--muted);
+    }
+    .method-item code {
+      font-family: var(--mono);
+      font-size: 0.92em;
+      color: var(--fg);
+    }
+
+    footer {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 18px 32px;
+      padding: 30px var(--pad) 42px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      line-height: 1.8;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+    }
+    footer a:hover { color: var(--fg); }
+    .foot-mid { text-align: center; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kicker, h1, .intro-grid {
+      animation: rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    h1 { animation-delay: 0.07s; }
+    .intro-grid { animation-delay: 0.16s; }
+
+    @media (max-width: 980px) {
+      .intro-grid { grid-template-columns: 1fr; gap: 38px; }
+      .work, .work--reverse { grid-template-columns: 1fr; gap: 34px; }
+      .work--reverse .work-media, .work--reverse .work-copy { order: initial; }
+      .work-copy { max-width: none; }
+      .work-media { max-width: 760px; }
+      .method-head { grid-template-columns: 1fr; gap: 24px; }
+      .method-grid { grid-template-columns: 1fr; }
+      .method-item {
+        padding: 22px 0 24px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .method-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    }
+
+    @media (max-width: 680px) {
+      .top { align-items: center; padding-top: 20px; }
+      .top-meta { display: none; }
+      .nav { gap: 17px; padding-top: 0; }
+      .nav a { font-size: 8.5px; letter-spacing: 0.12em; }
+      .brand b { font-size: 20px; }
+      .intro { padding-top: 54px; }
+      h1 { font-size: clamp(42px, 13vw, 64px); }
+      .lead { font-size: 14px; line-height: 1.9; }
+      .stats { gap: 12px; }
+      .stat b { font-size: 30px; }
+      .work { padding: 48px 0 58px; }
+      .thumbs { gap: 8px; }
+      .thumbs figcaption { font-size: 7.5px; letter-spacing: 0.08em; }
+      .meta { grid-template-columns: 1fr; }
+      .links { gap: 14px 20px; }
+      .links .primary { width: 100%; justify-content: space-between; }
+      .method { padding-top: 52px; }
+      footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .foot-mid { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#works">跳到作品</a>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="MOV 作品索引首页">
+      <b>MOV<span>.</span></b>
+      <small>Procedural 3D Studio</small>
+    </a>
+    <div class="top-meta">
+      程序化影游工作室<br />
+      作品索引 / 2026
+    </div>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#works">作品</a>
+      <a href="#method">方法</a>
+      <a href="#top">顶部</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="intro-title">
+      <p class="kicker">Procedural cinema &amp; game · Selected works</p>
+      <h1 id="intro-title">两座世界，<br /><em>皆由代码生成。</em></h1>
+      <div class="intro-grid">
+        <p class="lead">
+          没有贴图库，没有模型包，没有采样音源。山脊、极光、木纹、风声与每一次呼吸，都在运行时由种子和数学重新长出来。<strong>影院可以看，世界可以走进去。</strong>
+        </p>
+        <div class="stats" aria-label="作品数据">
+          <div class="stat"><b>02</b><span>作品 / Works</span></div>
+          <div class="stat"><b>00</b><span>外部素材 / Assets</span></div>
+          <div class="stat"><b>100%</b><span>程序化 / Procedural</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head" aria-hidden="true">
+      <span>Selected works</span>
+      <span>01—02</span>
+    </div>
+
+    <section class="works" id="works" aria-label="作品">
+      <article class="work work--alpenglow">
+        <div class="work-media">
+          <figure class="hero">
+            <a class="frame" href="alpenglow-cableway/release/ALPENGLOW.html" aria-label="打开 The Alpenglow Cableway 可玩版本">
+              <img src="gallery/assets/alpenglow-title.jpg" alt="暮色中的 Krongrat 缆车站，木质站房、导向轮与远处山谷里的吊舱" width="1600" height="900" fetchpriority="high" decoding="async" />
+              <span class="badge">Cinema + Play</span>
+            </a>
+            <figcaption><span>01 · Krongrat Terminus</span><span>Cinema still / 16:9</span></figcaption>
+          </figure>
+          <div class="thumbs">
+            <figure>
+              <a class="frame" href="alpenglow-cableway/release/ALPENGLOW.html" aria-label="打开 The Alpenglow Cableway 可玩版本">
+                <img src="gallery/assets/alpenglow-harps.jpg" alt="山脊上的铜与板岩风弦竖琴，背后是粉色晚霞与雪峰" width="1600" height="900" loading="lazy" decoding="async" />
+              </a>
+              <figcaption>II · Aeolian harp</figcaption>
+            </figure>
+            <figure>
+              <a class="frame" href="alpenglow-cableway/release/ALPENGLOW.html" aria-label="打开 The Alpenglow Cableway 可玩版本">
+                <img src="gallery/assets/alpenglow-play.jpg" alt="第一人称视角下亮起的风弦竖琴、木质站房与游戏 HUD" width="1600" height="900" loading="lazy" decoding="async" />
+              </a>
+              <figcaption>Play · Ridge trail</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="work-copy">
+          <div class="work-index"><b>01</b><span>Dual mode / 2026</span></div>
+          <h2>The Alpenglow<br /><em>Cableway</em></h2>
+          <p class="cn">暮色缆车与风弦山脊</p>
+          <p class="desc">
+            虚构的 Krongrat 山脊，海拔 2,480 米。32 秒的六镜头影院短片，与一座可步行、可调弦、可让缆车合拢的第一人称世界，共用同一套地形、光照、材质与声场。
+          </p>
+          <dl class="meta">
+            <div><dt>形态</dt><dd>影院 + 可玩</dd></div>
+            <div><dt>引擎</dt><dd>Three.js r175 / WebGL2</dd></div>
+            <div><dt>声音</dt><dd>程序化 WebAudio / 48 kHz</dd></div>
+            <div><dt>评测</dt><dd>双盲 A/B 88.2 / 100</dd></div>
+          </dl>
+          <ul class="tags" aria-label="技术标签">
+            <li>PBR</li>
+            <li>HDR</li>
+            <li>Seeded RNG</li>
+            <li>Dual Mode</li>
+          </ul>
+          <div class="links">
+            <a class="primary" href="alpenglow-cableway/release/ALPENGLOW.html">进入山脊 <span aria-hidden="true">↗</span></a>
+            <a href="alpenglow-cableway/README.md">项目说明</a>
+            <a href="alpenglow-cableway/src/main.js">源码</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="work work--aurora work--reverse">
+        <div class="work-media">
+          <figure class="hero">
+            <a class="frame" href="aurora-watch/release/AURORA-WATCH.html" aria-label="打开极光守望可玩版本">
+              <img src="gallery/assets/aurora-menu.jpg" alt="极光下的 Halvorsen 观测站主菜单，画面标题为极光守望" width="1600" height="900" loading="lazy" decoding="async" />
+              <span class="badge">Playable</span>
+            </a>
+            <figcaption><span>02 · Halvorsen Station</span><span>Game still / 16:9</span></figcaption>
+          </figure>
+          <div class="thumbs">
+            <figure>
+              <a class="frame" href="aurora-watch/release/AURORA-WATCH.html" aria-label="打开极光守望可玩版本">
+                <img src="gallery/assets/aurora-arena.jpg" alt="雪原战场中三架无人机、冰岩掩体与第一人称能量步枪" width="1600" height="900" loading="lazy" decoding="async" />
+              </a>
+              <figcaption>Wave 01 · Snowfield</figcaption>
+            </figure>
+            <figure>
+              <a class="frame" href="aurora-watch/release/AURORA-WATCH.html" aria-label="打开极光守望可玩版本">
+                <img src="gallery/assets/aurora-station.jpg" alt="暖灯下的观测站与铜色穹顶，绿色极光在夜空展开" width="1600" height="900" loading="lazy" decoding="async" />
+              </a>
+              <figcaption>Station · Aurora</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="work-copy">
+          <div class="work-index"><b>02</b><span>Game only / 2026</span></div>
+          <h2>Aurora<br /><em>Watch</em></h2>
+          <p class="cn">极光守望</p>
+          <p class="desc">
+            北极地球物理观测站的第一人称波次防御。极夜、极光、无人机群与一座亮着暖灯的哨所；56 × 35 米的雪原上，没有一发子弹、一片雪花或一声风响来自外部素材。
+          </p>
+          <dl class="meta">
+            <div><dt>形态</dt><dd>第一人称射击</dd></div>
+            <div><dt>引擎</dt><dd>Three.js r175 / WebGL2</dd></div>
+            <div><dt>声音</dt><dd>程序化 WebAudio</dd></div>
+            <div><dt>评测</dt><dd>e2e 37 / 37 PASS</dd></div>
+          </dl>
+          <ul class="tags" aria-label="技术标签">
+            <li>FPS</li>
+            <li>Wave Defense</li>
+            <li>PBR</li>
+            <li>Deterministic</li>
+          </ul>
+          <div class="links">
+            <a class="primary" href="aurora-watch/release/AURORA-WATCH.html">进入哨位 <span aria-hidden="true">↗</span></a>
+            <a href="aurora-watch/README.md">项目说明</a>
+            <a href="aurora-watch/src/main.js">源码</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="method-head">
+        <div>
+          <p class="kicker">Method</p>
+          <h2 id="method-title">先写世界合同，<br />再让代码长出世界。</h2>
+        </div>
+        <p>
+          两件作品共享同一条制作管线。几何、材质、光照、动画与声音不是从素材库拼起来的，而是从坐标、种子和时间轴推导出来的。结果是可复现的，也是可审计的。
+        </p>
+      </div>
+      <div class="method-grid">
+        <div class="method-item">
+          <div class="num">01 / Zero assets</div>
+          <h3>零外部素材</h3>
+          <p>没有 <code>.glb</code>、<code>.png</code>、<code>.hdr</code> 或 <code>.wav</code>。PBR 贴图、招牌、地形与全部音效都在运行时合成；单文件发布，断网也能打开。</p>
+        </div>
+        <div class="method-item">
+          <div class="num">02 / Deterministic</div>
+          <h3>确定性</h3>
+          <p>随机数来自 Mulberry32 种子流，<code>src/</code> 内没有 <code>Math.random()</code>。同一颗种子，同一帧画面；影院时间轴可以任意 seek。</p>
+        </div>
+        <div class="method-item">
+          <div class="num">03 / One world</div>
+          <h3>同源影游</h3>
+          <p>影院与可玩模式共用地形、光照、材质和声场。镜头停下，世界仍然可以走进去；走进站房，炉火与风声还在原处。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>MOV / Procedural 3D Studio</span>
+    <span class="foot-mid">所有画面为实机渲染 · 1920 × 1080</span>
+    <span>© 2026 · <a href="#top">回到顶部 ↑</a></span>
+  </footer>
+</body>
+</html>
