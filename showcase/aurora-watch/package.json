@@ -1,0 +1,23 @@
+{
+  "name": "aurora-watch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "trustedDependencies": ["ffmpeg-static"],
+  "scripts": {
+    "start": "bun scripts/serve.mjs",
+    "build": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/build.mjs .",
+    "build:fast": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/build.mjs . --fast",
+    "lint": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/inspect-static.mjs . --style photoreal-filmic",
+    "inspect": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/inspect-runtime.mjs . --fps-sec 4 --style photoreal-filmic",
+    "e2e": "bun scripts/e2e.mjs",
+    "beauty": "bun scripts/beauty.mjs",
+    "baseline": "bun scripts/baseline.mjs"
+  },
+  "dependencies": {
+    "three": "0.175.0"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}
