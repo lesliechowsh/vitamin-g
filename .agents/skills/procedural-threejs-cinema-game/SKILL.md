@@ -4,7 +4,7 @@ description: >-
   Builds high-craft procedural Three.js or WebGL 2 worlds that run as a cinema short with 48kHz stereo procedural audio, a playable 3D game, or both simultaneously across arbitrary themes, genres, and visual aesthetics.
 ---
 
-# Procedural 3D Cinema & Game Craft (v4.4)
+# Procedural 3D Cinema & Game Craft (v4.5)
 
 Build deterministic, zero-bloat 3D worlds where light, material craft, silhouette, motion, and acoustic space
 reinforce one another—delivered as **Cinema-Only**, **Playable Game-Only**, or **Dual Cinema + Game**.
@@ -18,8 +18,8 @@ Never copy a fixed palette, shot count, duration, or directory template from an 
 
 1. **Delivery Mode** (`cinema-only` | `game-only` | `dual`):
    Choose whether the output delivers an offline film short, an interactive 3D world, or both from one codebase.
-2. **Engine & Asset Tier** (`Three.js PBR+Patch` | `Pure WebGL2 UBO`) + (`Mode A Procedural` | `Mode B Hybrid .glb`):
-   Select Three.js PBR patching (default) or a zero-dependency shared-UBO WebGL2 pipeline, plus procedural vs. `.glb` assets.
+2. **Engine & Asset Tier** (`Three.js PBR+Patch` | `Three.js WebGPU+TSL` | `Pure WebGL2 UBO`) + (`Mode A Procedural` | `Mode B Hybrid .glb`):
+   Select Three.js PBR patching (default), opt-in Three.js r187+ `WebGPURenderer` + TSL node graph (with `forceWebGL: true` WebGL2 fallback), or a zero-dependency shared-UBO WebGL2 pipeline, plus procedural vs. `.glb` assets.
 3. **Aesthetic Finish** (`photoreal-filmic` | `painterly-kuwahara` | `stylized-cel` | `architectural-minimal`):
    Lock the visual rendering target up front so lighting, normals, and post-FX align cleanly.
 4. **Camera & Control Grammar** (`first-person` | `third-person` | `orbit-diorama` | `vehicle-ride`, or `none` if `cinema-only`):
@@ -55,19 +55,20 @@ Activate **only** the subsystems your Contract requires:
 | `cinema-only` / `dual` | Stateless `StateDecoupler` `f(t)`, Halton AA/DoF/shutter blur, 48kHz `OfflineAudioContext` WAV, CDP -> `ffmpeg` MP4 |
 | `game-only` / `dual` | Bounded `dt` kinematics, matched Camera/Control Grammar, `.m-veil` & context-hiding HUD, automated input probes |
 | `Three.js PBR+Patch` | `PMREMGenerator.fromScene` IBL, `onBeforeCompile` + `customProgramCacheKey` shared atmosphere, `InstancedMesh` |
+| `Three.js WebGPU+TSL` | `WebGPURenderer` async `gl` init + WebGL2 fallback, conditional `mrt()`, persistent `uniform()` tuners, `RenderPipeline`, `compute()` storage buffers, MRT `compileAsync` |
 | `Pure WebGL2 UBO` | Zero-Three.js shared `Env` UBO across terrain, water, props, and post-FX shaders |
 | `photoreal-filmic` | Dual-scale `512²` Sobel PBR / `256²` noise atlas, `>= 32`-seg smooth curves, warm-umbra AO, Karis bloom |
 | `painterly-kuwahara` / `stylized-cel` | Anisotropic Kuwahara (variance floor + mip LOD bias) or cel bands; clean tonal planes over noisy bump maps |
 | Water / Wet Exterior | Opt-in `0.5×` `HalfFloatType` `LinearFilter` planar reflector, Beer-Lambert tint, wet `F0` / ripples / wake FBO |
 
 Read the matching reference modules before implementing each layer:
-- [01-visual-grammar.md](./references/01-visual-grammar.md) — Shared atmosphere/UBO, capped two-medium fog, specular safety, planar reflector, warm-umbra AO, Karis bloom, hue-preserving ACES/AgX/Uchimura, Kuwahara, Halton accumulation.
-- [02-craft-and-materials.md](./references/02-craft-and-materials.md) — Macro/Meso/Micro silhouettes, SDF-beveled kits, Surface Nets, Mode B `.glb` grounding, branching foliage cards, `vColor` patina, `256²` noise atlas, GPU flocks, wake FBOs.
-- [03-motion-and-play.md](./references/03-motion-and-play.md) — Seeded Mulberry32, `StateDecoupler`, 4 camera/control grammars, clearance-first parametric bounds, `.m-veil` scrims, context-hiding HUD, P99 auto-quality stepper.
-- [04-acoustic-space.md](./references/04-acoustic-space.md) — Dual `AudioContext`/`OfflineAudioContext` 48kHz synth, decorrelated L/R `genIR` reverb, state/picture coupling, RMS + `tanh` WAV export.
-- [05-qa-and-capture.md](./references/05-qa-and-capture.md) — `?show=` isolation, OS-portable sequential WebGL2, live scene-graph invariants, multi-ray `Box3` LOS, auto-projected `1:1` crops, input/audio checks, 5-axis Critic rubric, MP4 capture.
+- [01-visual-grammar.md](./references/01-visual-grammar.md) — Shared atmosphere/UBO, WebGPU/TSL conditional MRT & post-TRAA `OVERLAY_LAYER`, raymarched SDFs, analytical beams, oblique/`setViewOffset` portals, Airy thin-film LUT, Halton accumulation.
+- [02-craft-and-materials.md](./references/02-craft-and-materials.md) — Silhouettes, SDF kits, Surface Nets, Mode B `.glb`, `vColor` patina, GPU indirect compaction, 32-bit voxel morphology, CSG slicing/peeling, worker-streamed mips.
+- [03-motion-and-play.md](./references/03-motion-and-play.md) — Mulberry32, `StateDecoupler`, `SettingsStore` ref split, rubber-band `CameraLimits`, PBD+Rapier impulses, compute depth-median AF, MediaPipe CPU-worker hands/head tracking.
+- [04-acoustic-space.md](./references/04-acoustic-space.md) — Dual `AudioContext`/`OfflineAudioContext` synth, `genIR` reverb, mobile lifecycle hardening, voice caps, integer-cycle loops, state/picture coupling, WAV export.
+- [05-qa-and-capture.md](./references/05-qa-and-capture.md) — `?show=` isolation, OS-portable sequential WebGL2, live scene-graph invariants, multi-ray `Box3` LOS, auto-projected `1:1` crops, `hstack` proof, 5-axis Critic, PBO+WS MP4 capture.
 - [06-archetype-lenses.md](./references/06-archetype-lenses.md) — Composable domain lenses (Exploration & Fauna, Mechanism & Puzzle, Vessel & Fluid, Tactical/Stealth, Cinema Direction).
-- [07-workshop-and-craft-patterns.md](./references/07-workshop-and-craft-patterns.md) — Rubens' Workshop Master/Agent split, `RESEARCH.md` metric grounding (`?` unknowns), before/after `hstack` visual proof, `Frame-0` wireframe loader + `settle()` gate, zero-readback GPU baking, `?fps`/`?perf`/`?lite`, and `demo.md` choreography.
+- [07-workshop-and-craft-patterns.md](./references/07-workshop-and-craft-patterns.md) — Rubens' Workshop Master/Agent split, `RESEARCH.md` (`?` unknowns), `Frame-0` wireframe + `settle()` + MRT `compileAsync`, `readRenderTargetPixelsAsync` gate, `useDispose`, `?fps`/`?perf`/`?lite`, `demo.md`.
 
 ---
 
@@ -79,7 +80,7 @@ Read the matching reference modules before implementing each layer:
 - **Physical Specular Safety**: Clamp direct specular (`<= 40.0`) before bloom and shift wet dielectric `F0` toward `0.075` to eliminate single-frame firefly sparkles.
 - **Driver-Safe HDR Post-FX**:
   - Keep `HalfFloatType` sample and reflection RTs on `LinearFilter` (`generateMipmaps: false`), using manual downsample FBO pyramids for bloom.
-  - Pair half-res **warm-umbra** bilateral Contact AO and Karis-weighted bloom with **hue-preserving tone mapping** (blended lum/channel ACES/AgX/Uchimura) and 4-neighbor high-passed TPDF blue-noise grain.
+  - Pair half-res **warm-umbra** bilateral Contact AO and Karis-weighted bloom with **hue-preserving tone mapping** (blended lum/channel ACES/AgX/Uchimura), post-TRAA `OVERLAY_LAYER` separation for unblurred sparks/shafts, and 4-neighbor high-passed TPDF blue-noise grain.
   - Keep HDR scene lighting linear and independent from optional Kuwahara or cel stylization passes.
 
 ### Law II — Silhouette, Craft & Material Hierarchy (Macro -> Meso -> Micro)
@@ -108,7 +109,7 @@ Read the matching reference modules before implementing each layer:
 
 ### Law V — Anti-Failure Invariants & Non-Gameable QA
 - **Inspect Parts First**: Verify isolated hero assets, joints, and shaders via `?show=<module>` before full scene assembly, and capture visual before-frames prior to modifications for side-by-side (`hstack`) proof.
-- **Zero-Stutter Loading & Resilience**: Pair a `Frame-0` perspective wireframe loader with `settle()` warm-up gating (`24` frames `< 40 ms`), zero-readback GPU canvas texture uploads, `window.__errors` collection, `?fps`/`?perf`/`?lite` diagnostics, and a frame-time P99 auto-quality stepper (`LOW`/`MEDIUM`/`HIGH`).
+- **Zero-Stutter Loading & Resilience**: Pair a `Frame-0` perspective wireframe loader with `settle()` warm-up + MRT `compileAsync` + pre-reveal FPS probe (`24` frames `< 40 ms`), zero-readback GPU canvas texture uploads, `window.__errors` collection, `?fps`/`?perf`/`?lite` diagnostics, and a frame-time P99 auto-quality stepper (`LOW`/`MEDIUM`/`HIGH`).
 - **Non-Gameable Built-In Watchdogs (`tools/`) — 100% Pure Bun Runtime**:
   - Run `bun <skillDir>/tools/inspect-static.mjs <projectDir> --style <aesthetic>` *while authoring* (`~0.14s`, zero deps) to catch bad signage UVs, blob canopies, low-seg curves, `Math.random()`, unsafe HalfFloat mipmaps, and missing shader cache keys immediately.
   - Build single-file `dist/index.html` with `bun <skillDir>/tools/build.mjs <projectDir>` (`--fast` caches minified Three.js once -> **`~43 ms`** incremental rebuilds vs Vite `~7.4s`; omit `--fast` for final tree-shaken release).

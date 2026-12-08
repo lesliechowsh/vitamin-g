@@ -26,6 +26,7 @@ Choose the grammar declared in the Pre-Flight Contract:
   - Physical/wave-coupled vehicle motion (`Tidewright`), `1/2/3` vantage switching, look-around, and contextual controls (`E` horn/brake/lantern).
 
 Expose clean programmatic test hooks (e.g. a controller `getState()` + `debugAction(cmd)` supporting movement, look, interact/activate, mode/mood toggle, and reset) so automated QA can drive real inputs without hardcoding genre-specific assumptions. Ensure **touch-first parity**: every keyboard/modifier action (`Shift`/`Cmd` drag) gets an on-screen tool/tap-to-pin equivalent, and mobile uses intuitive single-finger tool/paint + two-finger orbit/zoom.
+- **Physics Coupling, Precision Drags & State Split**: For interactive sims/toys, keep PBD `maxStep < radius` with skip-one bending and two-way rigid-body impulses, defer intermeshed collision masks (`GROUP_GHOST` -> `GROUP_SOLID` once clear), numerically differentiate pointer `aimDrag` in screen space (`nudge = 0.02`), decompose & arc-ease snapshots (`settleBack`) to rewind live sims cleanly, and separate UI state (`useSyncExternalStore` hook) from zero-re-render `useFrame` refs (`SettingsStore`). Opt-in webcam MediaPipe/BlazeFace tracking MUST run on a **CPU Web Worker** (`OneEuro` smoothed + hysteresis) to avoid WebGL context contention with WebGPU.
 
 ---
 

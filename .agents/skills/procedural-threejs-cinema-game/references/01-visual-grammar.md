@@ -56,3 +56,11 @@ Render the linear HDR scene (`renderer.toneMapping = THREE.NoToneMapping`) into 
    - **Stylized (`stylized-cel` / `architectural-minimal`)**: Quantize diffuse bands or preserve clean tonal planes + depth/normal edge ink lines, keeping bloom restrained.
 4. **Offline Halton Sub-Frame Accumulation (`cinema` mode)**:
    - Accumulate `N` jittered sub-frames using Halton `(2,3)` oblique-frustum AA (`m[8] += (2*jx)/w - (m[0]*lx)/focusDist`, `focusDist > 0.1`), Halton `(5,7)` circular thin-lens DoF aperture offset, and shutter-window `uTime` jitter for natural motion blur. Always restore `camera.position` and `camera.projectionMatrix` inside `finally`.
+
+---
+
+## 5. Three.js WebGPU + TSL (`r187+`) Opt-In Pipeline & Optical Tricks
+
+- **Bootstrap & Conditional MRT**: Initialize `WebGPURenderer` once per canvas (guarding React async `gl` factories against re-render races) with `forceWebGL: true` fallback. Attach `mrt({ output, diffuseColor, normal: packNormalToRGB(normalView), velocity })` **only** when `ssgi`/`ao`/`traa` runs (saving ~60 MB on low/WebGL2); drive look sliders via persistent `uniform()` nodes so aesthetics never trigger graph recompiles, and explicitly dispose custom `passNodes()` RTs (`depthBuffer = false` on RTT intermediates).
+- **Layer Split & r187 Instancing**: Isolate `HAZE_LAYER` (`0.25–0.33×` depth-linked volumetrics) and **post-TRAA `OVERLAY_LAYER`** (fast streaks/sparks/shafts tested manually via `perspectiveDepthToViewZ` so they never corrupt temporal AA). For deformed/instanced TSL meshes, apply `instanceMatrix` *before* `positionNode` and write `positionPrevious` (or patch `velocity.setup`) for artifact-free motion vectors.
+- **High-ROI TSL Optics**: Run bounded SDF raymarchers inside a single `BackSide` sphere (`depthNode` + `normalNode`); integrate `1/r²` (`atan`) or Gaussian (`erf`) light beams analytically in closed form; pair Lengyel `[0,1]` oblique scissor RT portals (reconstructing view-Z fog) or `setViewOffset` `2×` anamorphic projection with ground-plane `spotDepth` DOF; precompute CIE-1931 Airy thin-film LUTs (`512×32`) for single-tap iridescent bubbles/coatings.

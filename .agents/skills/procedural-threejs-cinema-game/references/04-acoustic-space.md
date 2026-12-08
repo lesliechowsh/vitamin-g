@@ -24,6 +24,7 @@ Unify spatial foley and musical voices inside one physical acoustic enclosure by
 - **Continuous Atmospheric Bed**: Layer filtered pink/brown noise beds modulated by slow LFOs or wind-gust envelopes alongside an ambient harmonic drone/voice palette tuned to the world's culture and mood (never force one fixed instrument set onto unrelated genres).
 - **Continuous State Hooks**: Expose `setScene(id)`, `setProgress(0..1)`, and `setIntensity(0..1)` (plus optional quantized beat scheduling) so harmonic density, resonator overtones, filter cutoff, and spatial balance evolve smoothly as mechanisms align, weather shifts, or tension rises.
 - **Zero-Click Envelopes & Foley**: Always ramp gains (`setTargetAtTime` or `linearRampToValueAtTime` >= `5ms` attack/release) to eliminate pops/clicks. Differentiate interaction cues and footsteps by physical surface (e.g., frosted timber thud vs. granite crunch vs. wet puddle splash) and stereo pan (`StereoPannerNode`).
+- **Mobile Lifecycle Hardening & Zero-Cost Loops**: Lazily init `AudioContext` + master limiter (`-14 dB, 8:1`) via `requestIdleCallback`, decode buffers via `OfflineAudioContext` before user wake, prime a single silent-WAV `<audio>` element on first gesture, fade smoothly on `visibilitychange`/`pagehide` via `cancelAndHoldAtTime`, enforce polyphony/cooldown caps (`MAX_VOICES = 96`, `MIN_GAP = 25 ms`), and pre-render wavering ambient loops with exact **integer oscillator cycles** (Haas-widened) or echo-synced lowpassing delays and `19 Hz` square-LFO stick-slip creaks.
 
 ---
 
