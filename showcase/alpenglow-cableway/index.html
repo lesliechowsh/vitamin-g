@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Alpenglow Cableway &amp; Aeolian Harp Ridge</title>
+  <link rel="icon" href="data:," />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #090d1a; color: #f2ebe2;
+      font-family: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    #app { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Asymmetric unidirectional reading scrim (.m-veil) - never a muddy full box */
+    .m-veil {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+      background: linear-gradient(
+        90deg,
+        rgba(10, 14, 28, 0.72) 0%,
+        rgba(10, 14, 28, 0.42) 26%,
+        rgba(10, 14, 28, 0.0) 56%
+      );
+      opacity: 0;
+    }
+
+    /* Cinema title card - opacity driven strictly by JS evalFilm(t), zero CSS transition */
+    #cinema-title {
+      position: fixed; left: 5.5vw; bottom: 13vh; z-index: 12;
+      pointer-events: none; max-width: 44vw; opacity: 0;
+    }
+    #cinema-title .eyebrow {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(10px, 0.9vw, 13px);
+      letter-spacing: 0.34em; text-transform: uppercase;
+      color: #e9a376; margin-bottom: 10px;
+      text-shadow: 0 1px 12px rgba(8, 10, 20, 0.85);
+    }
+    #cinema-title h1 {
+      font-size: clamp(28px, 3.6vw, 54px);
+      font-weight: 500; line-height: 1.06; letter-spacing: 0.03em;
+      color: #f6efe6;
+      text-shadow: 0 2px 24px rgba(6, 8, 18, 0.9);
+    }
+    #cinema-title .rule {
+      width: 68px; height: 1px; margin: 14px 0 12px;
+      background: linear-gradient(90deg, #e9a376, rgba(233, 163, 118, 0));
+    }
+    #cinema-title .sub {
+      font-size: clamp(13px, 1.15vw, 17px);
+      font-style: italic; color: rgba(242, 235, 226, 0.84);
+      text-shadow: 0 1px 12px rgba(8, 10, 20, 0.85);
+    }
+
+    /* Cinema bottom-right subtle caption / credit - also zero CSS transition */
+    #cinema-caption {
+      position: fixed; right: 5vw; bottom: 8.5vh; z-index: 12;
+      pointer-events: none; text-align: right; opacity: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+      color: rgba(242, 235, 226, 0.72);
+      text-shadow: 0 1px 10px rgba(8, 10, 20, 0.85);
+    }
+
+    /* Playable HUD - context-hiding, strictly diegetic aesthetic */
+    #hud {
+      position: fixed; inset: 0; z-index: 15; pointer-events: none;
+      opacity: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #hud.active { opacity: 1; }
+
+    #hud-top-left {
+      position: absolute; top: 24px; left: 28px;
+      padding: 12px 18px;
+      background: linear-gradient(90deg, rgba(10, 15, 29, 0.72) 0%, rgba(10, 15, 29, 0.25) 78%, rgba(10, 15, 29, 0) 100%);
+      border-left: 2px solid rgba(233, 163, 118, 0.78);
+    }
+    #hud-elevation {
+      font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+      color: #e9a376; margin-bottom: 4px;
+    }
+    #hud-objective {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 19px; font-weight: 500; color: #f6efe6;
+      letter-spacing: 0.02em;
+    }
+    #hud-resonators {
+      display: flex; gap: 10px; margin-top: 8px; align-items: center;
+    }
+    .res-pip {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(242, 235, 226, 0.65);
+    }
+    .res-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      border: 1px solid rgba(233, 163, 118, 0.6);
+      background: rgba(233, 163, 118, 0.12);
+    }
+    .res-pip.locked { color: #f6d59e; }
+    .res-pip.locked .res-dot {
+      background: #ffaa4c; border-color: #ffe0a8;
+      box-shadow: 0 0 8px rgba(255, 170, 76, 0.8);
+    }
+
+    #hud-top-right {
+      position: absolute; top: 24px; right: 28px;
+      display: flex; gap: 10px; pointer-events: auto;
+    }
+    .hud-btn {
+      appearance: none; border: 1px solid rgba(242, 235, 226, 0.24);
+      background: rgba(11, 16, 30, 0.65); color: #f2ebe2;
+      padding: 7px 13px; font-size: 11px; letter-spacing: 0.18em;
+      text-transform: uppercase; cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .hud-btn:hover { border-color: rgba(233, 163, 118, 0.78); color: #ffd4a3; }
+
+    /* Context-hiding interaction prompt */
+    #hud-prompt {
+      position: absolute; left: 50%; bottom: 16vh; transform: translateX(-50%);
+      padding: 9px 18px;
+      background: rgba(10, 14, 28, 0.74);
+      border: 1px solid rgba(233, 163, 118, 0.48);
+      font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: #f6efe6; opacity: 0;
+      white-space: nowrap;
+    }
+    #hud-prompt.visible { opacity: 1; }
+
+    /* Subtle center reticle only during playable mode */
+    #reticle {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(246, 239, 230, 0.55);
+      box-shadow: 0 0 4px rgba(10, 14, 28, 0.8);
+    }
+
+    /* Controls hint - fades out once player moves */
+    #hud-controls {
+      position: absolute; left: 28px; bottom: 24px;
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(242, 235, 226, 0.64);
+      text-shadow: 0 1px 8px rgba(8, 10, 20, 0.9);
+      opacity: 1;
+    }
+    #hud-controls.faded { opacity: 0; }
+
+    /* Mode pill shown unobtrusively during live cinema playback so user can enter Playable World */
+    #cinema-enter-play {
+      position: fixed; top: 22px; right: 26px; z-index: 20;
+      display: flex; gap: 10px; pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="m-veil" id="cinema-veil"></div>
+
+  <div id="cinema-title">
+    <div class="eyebrow">Krongrat Terminus · Elevation 2,480 m</div>
+    <h1>The Alpenglow Cableway</h1>
+    <div class="rule"></div>
+    <div class="sub">Aeolian Harp Ridge &amp; Suspended Gorge Haul</div>
+  </div>
+  <div id="cinema-caption"></div>
+
+  <div id="cinema-enter-play">
+    <button class="hud-btn" id="btn-mode-toggle" title="Switch Cinema / Playable Ridge (C)">Explore Ridge [C]</button>
+    <button class="hud-btn" id="btn-audio-toggle" title="Toggle Sound (M)">Audio: On [M]</button>
+  </div>
+
+  <div id="hud">
+    <div id="hud-top-left">
+      <div id="hud-elevation">Krongrat Ridge · 2,480 m · Twilight</div>
+      <div id="hud-objective">Tune the three Aeolian harps along the ridge</div>
+      <div id="hud-resonators">
+        <div class="res-pip" id="pip-0"><span class="res-dot"></span><span>Harp I</span></div>
+        <div class="res-pip" id="pip-1"><span class="res-dot"></span><span>Harp II</span></div>
+        <div class="res-pip" id="pip-2"><span class="res-dot"></span><span>Harp III</span></div>
+        <div class="res-pip" id="pip-dock"><span class="res-dot"></span><span>Dock Brake</span></div>
+      </div>
+    </div>
+    <div id="hud-top-right">
+      <button class="hud-btn" id="btn-hud-cinema">Cinema [C]</button>
+      <button class="hud-btn" id="btn-hud-audio">Audio [M]</button>
+      <button class="hud-btn" id="btn-hud-reset">Reset [R]</button>
+    </div>
+    <div id="reticle"></div>
+    <div id="hud-prompt"></div>
+    <div id="hud-controls">WASD Move · Drag / Click Look · Shift Sprint · E Tune / Engage · C Cinema</div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

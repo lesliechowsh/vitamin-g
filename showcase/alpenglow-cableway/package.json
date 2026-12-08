@@ -1,0 +1,13 @@
+{
+  "name": "alpenglow-cableway-harp-ridge",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/build.mjs .",
+    "build:fast": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/build.mjs . --fast",
+    "lint": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/inspect-static.mjs . --style photoreal-filmic",
+    "inspect": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/inspect-runtime.mjs . --fps-sec 4 --seek 18.5 --style photoreal-filmic",
+    "render": "bun ../../.agents/skills/procedural-threejs-cinema-game/tools/render-film.mjs . --out render/film.mp4 --fps 30"
+  }
+}
