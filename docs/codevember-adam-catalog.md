@@ -1,6 +1,6 @@
 # `acher249/codevember-2026` Full 30-Day Technical Catalog (`adamwebsite.com/codevember`)
 
-Source analyzed: **`acher249/codevember-2026`** (Adam Chernick, `@ajc_builds`), **744 non-media files** (`11 MB`, excluding `videos/` & `public/`), **30 complete real-time interactive WebGPU/TSL experiments (`01-fold` – `30-dissolve`) + `shared/` (`65` files)** built on Next.js 16 static export (`output: "export"`), React 19, `@react-three/fiber` 9.6, `@react-three/rapier` 2.2, `three@0.187.0` (`three/webgpu` + `three/tsl`), and `@mediapipe/tasks-vision` 1.2.
+Source analyzed: **[`acher249/codevember-2026`](https://github.com/acher249/codevember-2026)** ([live site](https://adamwebsite.com/codevember/), Adam Chernick `@ajc_builds`), **744 non-media files** (`11 MB`, excluding `videos/` & `public/`), **30 complete real-time interactive WebGPU/TSL experiments (`01-fold` – `30-dissolve`) + `shared/` (`65` files)** built on Next.js 16 static export (`output: "export"`), React 19, `@react-three/fiber` 9.6, `@react-three/rapier` 2.2, `three@0.187.0` (`three/webgpu` + `three/tsl`), and `@mediapipe/tasks-vision` 1.2.
 
 ---
 

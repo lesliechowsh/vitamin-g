@@ -512,6 +512,90 @@
     footer a:hover { color: var(--fg); }
     .foot-mid { text-align: center; }
 
+    .sources {
+      padding: clamp(62px, 8vw, 112px) var(--pad);
+      border-bottom: 1px solid var(--line);
+    }
+    .sources-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(30px, 6vw, 96px);
+      align-items: end;
+    }
+    .sources-head h2 {
+      margin: 20px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(34px, 4vw, 56px);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    .sources-head p {
+      max-width: 40em;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.95;
+      color: var(--muted);
+    }
+    .sources-head a {
+      color: var(--fg);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+    }
+    .sources-head a:hover { color: var(--amber); border-color: var(--amber); }
+    .sources-list {
+      margin: clamp(38px, 5vw, 56px) 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+    .source-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 0.72fr) minmax(180px, 1.05fr) minmax(0, 1.65fr) minmax(180px, 1.25fr);
+      gap: 12px 24px;
+      align-items: baseline;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .source-wave {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+    .source-name {
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.25;
+      color: var(--fg);
+    }
+    .source-note {
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .source-urls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      justify-content: flex-end;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+    .source-urls a {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+    .source-urls a:hover { color: var(--fg); border-color: var(--amber); }
+
     @keyframes rise {
       from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
@@ -536,6 +620,9 @@
         border-bottom: 1px solid var(--line);
       }
       .method-item:last-child { border-bottom: 0; padding-bottom: 0; }
+      .sources-head { grid-template-columns: 1fr; gap: 24px; }
+      .source-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
+      .source-urls { justify-content: flex-start; margin-top: 4px; }
     }
 
     @media (max-width: 680px) {
@@ -585,6 +672,8 @@
     <nav class="nav" aria-label="页面导航">
       <a href="#works">作品</a>
       <a href="#method">方法</a>
+      <a href="#sources">来源</a>
+      <a href="https://github.com/lesliechowsh/vitamin-g" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href="#top">顶部</a>
     </nav>
   </header>
@@ -659,6 +748,7 @@
             <a class="primary" href="alpenglow-cableway/release/ALPENGLOW.html">进入山脊 <span aria-hidden="true">↗</span></a>
             <a href="alpenglow-cableway/README.md">项目说明</a>
             <a href="alpenglow-cableway/src/main.js">源码</a>
+            <a href="https://github.com/lesliechowsh/vitamin-g/tree/main/showcase/alpenglow-cableway" target="_blank" rel="noopener noreferrer">仓库目录 ↗</a>
           </div>
         </div>
       </article>
@@ -711,6 +801,7 @@
             <a class="primary" href="aurora-watch/release/AURORA-WATCH.html">进入哨位 <span aria-hidden="true">↗</span></a>
             <a href="aurora-watch/README.md">项目说明</a>
             <a href="aurora-watch/src/main.js">源码</a>
+            <a href="https://github.com/lesliechowsh/vitamin-g/tree/main/showcase/aurora-watch" target="_blank" rel="noopener noreferrer">仓库目录 ↗</a>
           </div>
         </div>
       </article>
@@ -744,10 +835,112 @@
         </div>
       </div>
     </section>
+
+    <section class="sources" id="sources" aria-labelledby="sources-title">
+      <div class="sources-head">
+        <div>
+          <p class="kicker">Provenance &amp; Distillation</p>
+          <h2 id="sources-title">原仓库与 10 份一手炼化来源。</h2>
+        </div>
+        <p>
+          本展示仓所属原仓库为 <a href="https://github.com/lesliechowsh/vitamin-g" target="_blank" rel="noopener noreferrer">lesliechowsh/vitamin-g</a>，核心是经由 4 个波次、10 份公开 Three.js / WebGPU 仓库与在线作品源码提炼出的 <a href="https://github.com/lesliechowsh/vitamin-g/tree/main/.agents/skills/procedural-threejs-cinema-game" target="_blank" rel="noopener noreferrer">procedural-threejs-cinema-game</a> Skill（<a href="https://github.com/lesliechowsh/vitamin-g/blob/main/docs/ESSENCE.md" target="_blank" rel="noopener noreferrer">ESSENCE.md 拆解矩阵</a>）。
+        </p>
+      </div>
+      <ol class="sources-list">
+        <li class="source-row">
+          <span class="source-wave">Wave 1 · v4.0</span>
+          <span class="source-name">canopy-passage</span>
+          <span class="source-note">零外链林冠漫游与 30 秒短片（PMREM IBL、3D 体积空气、离线 WebAudio）</span>
+          <span class="source-urls"><a href="https://github.com/shubhu121/canopy-passage" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 1 · v4.0</span>
+          <span class="source-name">shiomi-pier</span>
+          <span class="source-note">雨夜码头 45 秒短片（Parts 几何合批、Contact AO、双模 48kHz 音频）</span>
+          <span class="source-urls"><a href="https://github.com/shubhu121/shiomi-pier" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 1 · v4.0</span>
+          <span class="source-name">room-at-dawn</span>
+          <span class="source-note">写实卧室 HDR10 短片与漫游（roundedBox、Sobel 法线、Halton 子帧累积）</span>
+          <span class="source-urls"><a href="https://github.com/Leonxlnx/room-at-dawn" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 1 · v4.0</span>
+          <span class="source-name">crimson-loong</span>
+          <span class="source-note">90 秒纯代码东方龙影院（ShaderChunk 注入、Surface Nets SDF、f(t) 时间轴）</span>
+          <span class="source-urls"><a href="https://github.com/ChetasLua/crimson-loong" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 1 · v4.0</span>
+          <span class="source-name">saltline-fable-5.2</span>
+          <span class="source-note">雨港 FPS（12-pass HDR、PCSS 阴影、雨滴波纹与 MRT 纹理烘焙）</span>
+          <span class="source-urls">
+            <a href="https://github.com/realcodebear/saltline-fable-5.2" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://realcodebear.github.io/saltline-fable-5.2/" target="_blank" rel="noopener noreferrer">Live ↗</a>
+            <a href="https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp" target="_blank" rel="noopener noreferrer">Artifact ↗</a>
+            <a href="https://claude.ai/artifact/2UXyB49DrVHFfhTMdNDFTA" target="_blank" rel="noopener noreferrer">v0 ↗</a>
+            <a href="https://x.com/felixrieseberg/status/2119925633564463609" target="_blank" rel="noopener noreferrer">Post ↗</a>
+          </span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 2 · v4.1</span>
+          <span class="source-name">jimao-3a-game (Saltline V1)</span>
+          <span class="source-note">雨港 FPS 汉化与移动端扩展（F0 修正、高光钳制、GPU 飞鸟与性能面板）</span>
+          <span class="source-urls">
+            <a href="https://github.com/Megasu/jimao-3a-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://gitee.com/Megasu/jimao-3a-game" target="_blank" rel="noopener noreferrer">Gitee ↗</a>
+            <a href="https://jimao-3a-game.vercel.app" target="_blank" rel="noopener noreferrer">Live ↗</a>
+            <a href="https://claude.ai/artifact/MXxb36zKgN261ckbGhmNin" target="_blank" rel="noopener noreferrer">Three Games ↗</a>
+          </span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 2 · v4.1</span>
+          <span class="source-name">The Clockmaker's Heart</span>
+          <span class="source-note">机械谜题（vColor 锈蚀空腔通道、物理齿轮解算、72 BPM 状态联动混响）</span>
+          <span class="source-urls">
+            <a href="https://claude.ai/artifact/6MjtQjf4ee1ZZjEpafaEpa" target="_blank" rel="noopener noreferrer">Artifact ↗</a>
+            <a href="https://claude.ai/artifact/MXxb36zKgN261ckbGhmNin" target="_blank" rel="noopener noreferrer">合集 ↗</a>
+            <a href="https://felixrieseberg.com/" target="_blank" rel="noopener noreferrer">Felix ↗</a>
+          </span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 2 · v4.1</span>
+          <span class="source-name">Tidewright</span>
+          <span class="source-note">纯 WebGL2 航海与点灯（共享 Env UBO、Kuwahara 油画、尾迹 FBO、uWorldMap）</span>
+          <span class="source-urls">
+            <a href="https://claude.ai/artifact/JTgyEMn7sn1q2riWrMb7D4" target="_blank" rel="noopener noreferrer">Artifact ↗</a>
+            <a href="https://claude.ai/artifact/MXxb36zKgN261ckbGhmNin" target="_blank" rel="noopener noreferrer">合集 ↗</a>
+            <a href="https://felixrieseberg.com/" target="_blank" rel="noopener noreferrer">Felix ↗</a>
+          </span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 3 · v4.4</span>
+          <span class="source-name">ttillberg/codevember-2026</span>
+          <span class="source-note">鲁本斯画室方法论（RESEARCH.md、Frame-0 线框、before-after 对比、demo.md 录制）</span>
+          <span class="source-urls">
+            <a href="https://github.com/ttillberg/codevember-2026" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://ttillberg.github.io/codevember-2026/" target="_blank" rel="noopener noreferrer">Live ↗</a>
+            <a href="https://x.com/theo_t" target="_blank" rel="noopener noreferrer">@theo_t ↗</a>
+            <a href="https://x.com/thespite/status/2116974998212772095" target="_blank" rel="noopener noreferrer">Prompt ↗</a>
+          </span>
+        </li>
+        <li class="source-row">
+          <span class="source-wave">Wave 4 · v4.5</span>
+          <span class="source-name">acher249/codevember-2026</span>
+          <span class="source-note">30 天 Three.js WebGPU+TSL（条件 MRT、计算间接剔除、FFT 海面、Airy 薄膜与门户）</span>
+          <span class="source-urls">
+            <a href="https://github.com/acher249/codevember-2026" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://adamwebsite.com/codevember/" target="_blank" rel="noopener noreferrer">Live ↗</a>
+            <a href="../docs/codevember-adam-catalog.md">30 天目录</a>
+          </span>
+        </li>
+      </ol>
+    </section>
   </main>
 
   <footer>
-    <span>MOV / Procedural 3D Studio</span>
+    <span>MOV / Procedural 3D Studio · <a href="https://github.com/lesliechowsh/vitamin-g" target="_blank" rel="noopener noreferrer">vitamin-g ↗</a></span>
     <span class="foot-mid">所有画面为实机渲染 · 1920 × 1080</span>
     <span>© 2026 · <a href="#top">回到顶部 ↑</a></span>
   </footer>
