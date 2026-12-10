@@ -22,6 +22,9 @@ outputs/
 *.wav
 *.mp3
 
+# Local primary-source study archives (kept on disk, never committed to Git)
+study/
+
 # OS, editor & local env noise
 .DS_Store
 Thumbs.db

@@ -21,7 +21,8 @@
 | [`showcase/index.html`](./showcase/index.html) | 作品索引、截图与可玩入口 | 已追踪 |
 | [`showcase/alpenglow-cableway/`](./showcase/alpenglow-cableway/package.json) | 双模项目源码 (`cinema` + `play`) 与单文件发布版 | 已追踪 (`dist/`/`review/`/`shots/` 忽略) |
 | [`showcase/aurora-watch/`](./showcase/aurora-watch/package.json) | 第一人称波次防御源码、QA 与单文件发布版 | 已追踪 (`dist/`/`review/`/`shots/` 忽略) |
-| [`docs/ESSENCE.md`](./docs/ESSENCE.md), [`docs/v4-experiment-scorecard.md`](./docs/v4-experiment-scorecard.md) | 方法论精髓与实验评估记录 | 已追踪 |
+| [`docs/ESSENCE.md`](./docs/ESSENCE.md), [`docs/v4-experiment-scorecard.md`](./docs/v4-experiment-scorecard.md), [`docs/primary-sources-archive.md`](./docs/primary-sources-archive.md) | 方法论精髓、实验评估与一手源抓取线索 / 复现指令 | 已追踪 |
+| [`study/`](./.gitignore#L25-L26) | 本地克隆的 8 个一手源仓 + 5 份无包装 Artifact HTML | **本地保留，`.gitignore` 严格忽略** |
 | [`outputs/`](./outputs/) | 历史交付成片、对比图与可游玩归档包 | **本地保留，`.gitignore` 严格忽略** |
 | [`.githooks/pre-commit`](./.githooks/pre-commit) | 版本化提交前三重门禁脚本 | 已追踪 |
 
@@ -60,7 +61,7 @@ bun run beauty                  # 1920×1080 审片截图
 
 ## 一手资料与炼化来源（Primary Sources）
 
-Skill 规则与架构方法论由以下 10 份一手 GitHub 仓库、在线交互实验与可玩游戏源码逐层蒸馏而来（详细逐仓拆解见 [`docs/ESSENCE.md`](./docs/ESSENCE.md) 与 [`docs/codevember-adam-catalog.md`](./docs/codevember-adam-catalog.md)）：
+Skill 规则与架构方法论由以下 10 份一手 GitHub 仓库、在线交互实验与可玩游戏源码逐层蒸馏而来；本地研究归档 `study/` 已由 `.gitignore` 忽略，精确 Commit 锚点、Claude Artifact 无包装直链与一键复现命令统一沉淀在 [`docs/primary-sources-archive.md`](./docs/primary-sources-archive.md)（详细逐仓技术拆解见 [`docs/ESSENCE.md`](./docs/ESSENCE.md) 与 [`docs/codevember-adam-catalog.md`](./docs/codevember-adam-catalog.md)）：
 
 | 阶段 | 一手项目 | 仓库 / 作品原址 | 在线演示 / 合集与出处 |
 |---|---|---|---|
